@@ -1,0 +1,36 @@
+# Sunday Stack
+
+Sunday Stack is a personal Windows app for reviewing data structures and algorithms alongside a LeetCode course.
+
+## Run on Windows
+
+Extract `SundayStack-Windows.zip` and open `SundayStack.exe`. The app is portable and uses the Windows .NET Framework 4.8 or later.
+
+## Study with it
+
+1. Open **Sunday reset**. Import the notes you took in the previous week and the LeetCode problems your course assigned. Choose **Open study week** to start. **Try an example week** lets you see a sample session before adding your own material.
+2. Open **Today** for a recap and a practice problem. Spend five minutes recalling what you learned, 20 minutes solving, and five minutes reflecting. Reveal related excerpts from your own notes if you need a hint.
+3. Log the attempt as **Solved independently**, **Solved with a hint**, or **Still stuck**. Use **Progress** to see which topics to revisit. Sunday Stack can bring back problems you struggled with after a few days.
+4. The next Sunday, add your latest material and open a new week. Earlier weeks stay available in **Notes** and **Problems**.
+
+Notes can be `.txt`, `.md`, or `.docx` files. You can also paste text into a new note. For problem lists, paste LeetCode links one per line or import a text, Markdown, CSV, or TSV file. A CSV or TSV can include `title`, `url`, `topic`, and `difficulty` columns. Topic labels help the app match a problem to your notes.
+
+## Work with your ChatGPT Dot
+
+1. In the ChatGPT desktop app, open your Dot’s profile, go to **Computers**, and allow access to this Windows PC. Keep ChatGPT open while Dot uses the PC. [OpenAI’s connection guide](https://learn.chatgpt.com/docs/dots/computers-and-apps#connect-your-computers)
+2. In Sunday Stack, open **Coach** and select **Export brief**. This saves a Markdown brief with your notes, problems, and recent attempts and copies a request with the file path. Paste the request into your Dot chat. Use **Open Dot folder** to find the brief if you want to attach it directly.
+3. The brief asks Dot to save a seven-day plan in Sunday Stack’s local Dot folder. Reopen **Today** for the current day’s section or **Coach** for the full plan. You can also use **Copy brief** and bring back the response with **Import Dot’s study plan**.
+
+Your study data is stored in `%LOCALAPPDATA%\SundayStack`. Study recaps and weak-spot tracking run locally. You choose what you share with Dot.
+
+## Build in VS Code
+
+Open this folder in VS Code and press **Ctrl+Shift+B**. Use **Tasks: Run Task → Run Sunday Stack** to build and launch it. You can also build from PowerShell.
+
+```powershell
+powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\build.ps1
+```
+
+The build writes `SundayStack.exe` and `SundayStack-Windows.zip` to `dist`.
+
+In a **WSL: Ubuntu** VS Code window, the same tasks use Windows PowerShell through WSL interop. From an Ubuntu terminal, use `bash build-wsl.sh` to build or `bash build-wsl.sh --run` to build and launch. The app still runs on Windows.
