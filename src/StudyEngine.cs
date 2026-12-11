@@ -16,13 +16,22 @@ namespace StudyDesk
         public List<StudyWeek> Weeks { get; set; }
         public StudyWeek Pending { get; set; }
         public List<StudyAttempt> Attempts { get; set; }
+        public Dictionary<string, StudyPlan> DotPlans { get; set; }
+        public string SyncRevision { get; set; }
 
         public StudyData()
         {
             Weeks = new List<StudyWeek>();
             Pending = new StudyWeek();
             Attempts = new List<StudyAttempt>();
+            DotPlans = new Dictionary<string, StudyPlan>(StringComparer.Ordinal);
         }
+    }
+
+    public sealed class StudyPlan
+    {
+        public string Text { get; set; }
+        public DateTime UpdatedUtc { get; set; }
     }
 
     public sealed class StudyWeek
@@ -68,6 +77,7 @@ namespace StudyDesk
 
     public sealed class StudyAttempt
     {
+        public string Id { get; set; }
         public string Date { get; set; }
         public string WeekKey { get; set; }
         public string ProblemId { get; set; }
@@ -115,6 +125,8 @@ namespace StudyDesk
         };
 
         public StudyData Data { get; private set; }
+        internal long LocalRevision { get; private set; }
+        internal event Action Saved;
 
         public StudyEngine(string dataDirectory)
         {
@@ -131,6 +143,7 @@ namespace StudyDesk
             if (Data.Weeks == null) Data.Weeks = new List<StudyWeek>();
             if (Data.Pending == null) Data.Pending = new StudyWeek();
             if (Data.Attempts == null) Data.Attempts = new List<StudyAttempt>();
+            if (Data.DotPlans == null) Data.DotPlans = new Dictionary<string, StudyPlan>(StringComparer.Ordinal);
             Data.Weeks.RemoveAll(week => week == null);
             Data.Attempts.RemoveAll(attempt => attempt == null);
             foreach (StudyWeek week in Data.Weeks.Concat(new[] { Data.Pending }))
@@ -144,13 +157,37 @@ namespace StudyDesk
 
         public void Save()
         {
+            WriteLocalData(Data);
+            LocalRevision++;
+            if (Saved != null) Saved();
+        }
+
+        internal StudyData Snapshot()
+        {
+            using (var buffer = new MemoryStream())
+            {
+                serializer.WriteObject(buffer, Data);
+                buffer.Position = 0;
+                return (StudyData)serializer.ReadObject(buffer);
+            }
+        }
+
+        internal void ApplySyncedData(StudyData data)
+        {
+            WriteLocalData(data);
+            Data = data;
+            LocalRevision++;
+        }
+
+        private void WriteLocalData(StudyData data)
+        {
             Directory.CreateDirectory(Path.GetDirectoryName(dataPath));
             string temporary = dataPath + "." + Guid.NewGuid().ToString("N") + ".tmp";
             try
             {
                 using (var stream = new FileStream(temporary, FileMode.CreateNew, FileAccess.Write, FileShare.None))
                 {
-                    serializer.WriteObject(stream, Data);
+                    serializer.WriteObject(stream, data);
                     stream.Flush(true);
                 }
                 if (File.Exists(dataPath)) File.Replace(temporary, dataPath, null);

@@ -17,15 +17,16 @@ namespace StudyDesk
         private readonly string dataDirectory;
         private readonly Stopwatch session = new Stopwatch();
         private readonly DispatcherTimer clock = new DispatcherTimer { Interval = TimeSpan.FromSeconds(1) };
-        private readonly string[] pages = { "Today", "Notes", "Problems", "Progress", "Coach", "Week" };
-        private readonly string[] titles = { "Today’s practice", "Your notes", "Problem library", "Your progress", "Study with Dot", "Sunday reset" };
+        private readonly string[] pages = { "Today", "Notes", "Problems", "Progress", "Coach", "Week", "Sync" };
+        private readonly string[] titles = { "Today’s practice", "Your notes", "Problem library", "Your progress", "Study with Dot", "Sunday reset", "Sync across PCs" };
         private readonly string[] subtitles = {
             "Recall, solve, and reflect in 30 minutes.",
             "Revisit what you wrote during your course.",
             "Keep your course assignments and review problems together.",
             "Use your attempts to decide what to practice again.",
             "Share a study brief and bring your Dot’s plan back here.",
-            "Gather the latest course material for a fresh practice week."
+            "Gather the latest course material for a fresh practice week.",
+            "Pick up your study history on another Windows PC."
         };
         private const int SessionSeconds = 30 * 60;
         private DateTime today = DateTime.Today;
@@ -90,6 +91,7 @@ namespace StudyDesk
             On("ImportCoach", ImportCoach);
             On("OpenDotGuide", delegate { Program.OpenLink("https://learn.chatgpt.com/docs/dots/computers-and-apps#connect-your-computers"); });
             On("OpenDotFolder", OpenDotFolder);
+            InitializeSync();
 
             ReloadPractice();
             Navigate("Today");
@@ -106,11 +108,14 @@ namespace StudyDesk
                         RenderHeader();
                 }
                 RenderTimer();
+                CheckSync();
             };
             clock.Start();
             window.Closed += delegate { clock.Stop(); };
             window.Activated += delegate
             {
+                if (actionDepth > 0) return;
+                CheckSync();
                 if (currentPage == "Coach") RenderCoach();
                 if (currentPage == "Today") RenderTodayCoach();
             };
@@ -127,12 +132,14 @@ namespace StudyDesk
             if (button == null) return;
             button.Click += delegate
             {
+                actionDepth++;
                 try { action(); }
                 catch (Exception error)
                 {
                     MessageBox.Show(window, error.GetBaseException().Message, "Sunday Stack",
                         MessageBoxButton.OK, MessageBoxImage.Warning);
                 }
+                finally { actionDepth--; }
             };
         }
 
@@ -182,6 +189,7 @@ namespace StudyDesk
                 case "Progress": RenderProgress(); break;
                 case "Coach": RenderCoach(); break;
                 case "Week": RenderWeek(); break;
+                case "Sync": RenderSync(); break;
             }
         }
 
@@ -308,6 +316,7 @@ namespace StudyDesk
             session.Stop();
             var attempt = new StudyAttempt
             {
+                Id = NewId(),
                 Date = Program.DateKey(today),
                 WeekKey = practiceWeek.Key,
                 ProblemId = practiceProblem.Id,
