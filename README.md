@@ -21,7 +21,15 @@ Notes can be `.txt`, `.md`, or `.docx` files. You can also paste text into a new
 2. In Sunday Stack, open **Coach** and select **Export brief**. This saves a Markdown brief with your notes, problems, and recent attempts and copies a request with the file path. Paste the request into your Dot chat. Use **Open Dot folder** to find the brief if you want to attach it directly.
 3. The brief asks Dot to save a seven-day plan in Sunday Stack’s local Dot folder. Reopen **Today** for the current day’s section or **Coach** for the full plan. You can also use **Copy brief** and bring back the response with **Import Dot’s study plan**.
 
-Your study data is stored in `%LOCALAPPDATA%\SundayStack`. Study recaps and weak-spot tracking run locally. You choose what you share with Dot.
+## Use the same study memory on two Windows PCs
+
+1. Install Sunday Stack 1.1 or later on both PCs and sign in to OneDrive with the same account. On the PC that has your study history, open **Sync → Use OneDrive**. This saves a copy of your study memory in the **Sunday Stack** folder in OneDrive.
+2. Once OneDrive finishes uploading that folder, open **Sync → Use OneDrive** on your other PC and choose **Sync now**. You can use **Choose a folder** instead to select the same private folder from another sync provider on each PC.
+3. After studying, **Sync now** checks the shared folder for updates. For better offline availability, find the **Sunday Stack** folder in File Explorer, right-click it, and choose **Always keep on this device** on each PC. [OneDrive Files On-Demand guide](https://support.microsoft.com/en-us/onedrive/save-disk-space-with-onedrive-files-on-demand-for-windows)
+
+Sync brings over your Sunday drafts, notes, problem lists, attempts, and Dot study plans. Sunday Stack keeps a local copy in `%LOCALAPPDATA%\SundayStack` so you can keep studying offline. Changes carry over when the shared folder becomes available again and the sync provider delivers them. For edits to the same item, the app keeps one version. **Disconnect** turns off syncing on that PC and keeps your local study memory.
+
+Study recaps and weak-spot tracking run locally. You choose what to send to Dot through Coach.
 
 ## Build in VS Code
 

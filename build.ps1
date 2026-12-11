@@ -32,6 +32,7 @@ $references = @(
     'System.IO.Compression.FileSystem.dll',
     'System.Net.Http.dll',
     'System.Runtime.Serialization.dll',
+    'System.Windows.Forms.dll',
     'System.Web.Extensions.dll',
     'System.Xaml.dll',
     'System.Xml.Linq.dll'

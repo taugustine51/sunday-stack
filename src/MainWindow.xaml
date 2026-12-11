@@ -285,6 +285,12 @@
               <TextBlock Text="Sunday reset" VerticalAlignment="Center" />
             </StackPanel>
           </Button>
+          <Button x:Name="NavSync" Style="{StaticResource RailButton}" AutomationProperties.Name="Sync">
+            <StackPanel Orientation="Horizontal">
+              <Path Style="{StaticResource RailIcon}" Data="M 4,9 A 8,8 0 0 1 18,6 L 20,8 M 20,4 L 20,8 16,8 M 20,15 A 8,8 0 0 1 6,18 L 4,16 M 4,20 L 4,16 8,16" />
+              <TextBlock Text="Sync" VerticalAlignment="Center" />
+            </StackPanel>
+          </Button>
         </StackPanel>
 
         <Border DockPanel.Dock="Bottom" Margin="4,0" Padding="10,10,10,9" Background="#31362F" CornerRadius="7">
@@ -611,6 +617,47 @@
                 <TextBlock Text="Past weeks" Style="{StaticResource SectionTitle}" />
                 <TextBlock x:Name="WeekHistoryText" Text="Completed study weeks will appear here."
                            Style="{StaticResource BodyText}" Margin="0,8,0,0" />
+              </StackPanel>
+            </Border>
+          </StackPanel>
+
+          <StackPanel x:Name="ViewSync" Visibility="Collapsed">
+            <Border Style="{StaticResource Card}" Background="#E8EBDF" BorderBrush="#D5DBCB" Margin="0,0,0,13">
+              <StackPanel>
+                <TextBlock Text="Study on both PCs" FontFamily="Georgia" FontSize="23" TextWrapping="Wrap" />
+                <TextBlock Text="Use a private synced folder to share your course notes, problems, practice history, and saved Dot plans between devices."
+                           Style="{StaticResource BodyText}" Margin="0,7,0,0" />
+              </StackPanel>
+            </Border>
+
+            <Border Style="{StaticResource Card}" Margin="0,0,0,13">
+              <StackPanel>
+                <TextBlock Text="Connection" Style="{StaticResource SectionTitle}" />
+                <TextBlock x:Name="SyncStatus" Text="Sync is off. This PC is saving your study data locally."
+                           Style="{StaticResource BodyText}" Margin="0,7,0,13" />
+                <TextBlock Text="Shared folder" Style="{StaticResource FieldLabel}" />
+                <TextBox x:Name="SyncFolderText" Text="No folder selected" IsReadOnly="True"
+                         AutomationProperties.Name="Shared study folder" MinHeight="34" Margin="0,0,0,13" />
+                <WrapPanel>
+                  <Button x:Name="SyncUseOneDrive" Content="Use OneDrive" Style="{StaticResource PrimaryButton}"
+                          Margin="0,0,8,5" />
+                  <Button x:Name="SyncChooseFolder" Content="Choose folder" Margin="0,0,8,5" />
+                  <Button x:Name="SyncNow" Content="Sync now" IsEnabled="False" Margin="0,0,8,5" />
+                  <Button x:Name="SyncOpenFolder" Content="Open folder" IsEnabled="False" Margin="0,0,8,5" />
+                  <Button x:Name="SyncDisconnect" Content="Disconnect" IsEnabled="False" Margin="0,0,0,5" />
+                </WrapPanel>
+              </StackPanel>
+            </Border>
+
+            <Border Style="{StaticResource Card}">
+              <StackPanel>
+                <TextBlock Text="Set up the other PC" Style="{StaticResource SectionTitle}" />
+                <TextBlock Text="On this PC, choose OneDrive or select a private folder that syncs to both PCs."
+                           Style="{StaticResource BodyText}" Margin="0,8,0,0" />
+                <TextBlock Text="On the other PC, sign in to the same sync account. Open Sunday Stack and select the same folder under Sync."
+                           Style="{StaticResource BodyText}" Margin="0,7,0,0" />
+                <TextBlock Text="You can keep studying offline. Once you reconnect, give your folder provider time to transfer the changes, then use Sync now to review them."
+                           Style="{StaticResource BodyText}" Margin="0,7,0,0" />
               </StackPanel>
             </Border>
           </StackPanel>

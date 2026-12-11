@@ -16,6 +16,10 @@ namespace StudyDesk
 
         private string DotPath(string type, StudyWeek week)
         {
+            DateTime date;
+            if (!DateTime.TryParseExact(week.Key, "yyyy-MM-dd", CultureInfo.InvariantCulture,
+                DateTimeStyles.None, out date))
+                throw new InvalidOperationException("This study week has an invalid date.");
             return Path.Combine(DotDirectory, type + "-" + week.Key + ".md");
         }
 
@@ -132,7 +136,11 @@ namespace StudyDesk
             string plan = ReadMarkdown(dialog.FileName);
             if (string.IsNullOrWhiteSpace(plan))
                 throw new InvalidOperationException("This study plan is empty.");
-            WriteMarkdown(DotPath("plan", activeWeek), plan);
+            string path = DotPath("plan", activeWeek);
+            WriteMarkdown(path, plan);
+            var updated = new Dictionary<string, StudyPlan>(engine.Data.DotPlans, StringComparer.Ordinal);
+            updated[activeWeek.Key] = new StudyPlan { Text = plan, UpdatedUtc = File.GetLastWriteTimeUtc(path) };
+            SaveDotPlans(updated);
             RenderCoach();
             Status("Plan imported. The section for each day will appear in Today.");
         }
@@ -162,12 +170,51 @@ namespace StudyDesk
         private string ReadDotPlan(StudyWeek week)
         {
             if (week == null) return null;
-            string path = DotPath("plan", week);
-            if (!File.Exists(path)) return null;
-            try { return ReadMarkdown(path); }
-            catch (IOException) { return "The plan is temporarily unavailable."; }
-            catch (UnauthorizedAccessException) { return "Sunday Stack could not read the plan."; }
-            catch (InvalidOperationException error) { return error.Message; }
+            StudyPlan plan;
+            return engine.Data.DotPlans.TryGetValue(week.Key, out plan) && plan != null ? plan.Text : null;
+        }
+
+        private bool CollectDotPlans()
+        {
+            if (!Directory.Exists(DotDirectory)) return false;
+            var changes = new Dictionary<string, StudyPlan>(StringComparer.Ordinal);
+            foreach (var week in engine.Data.Weeks)
+            {
+                try
+                {
+                    string path = DotPath("plan", week);
+                    if (!File.Exists(path)) continue;
+                    DateTime modified = File.GetLastWriteTimeUtc(path);
+                    StudyPlan previous;
+                    if (engine.Data.DotPlans.TryGetValue(week.Key, out previous) && previous != null
+                        && previous.UpdatedUtc >= modified) continue;
+                    string text = ReadMarkdown(path);
+                    if (!string.IsNullOrEmpty(text) && File.GetLastWriteTimeUtc(path) == modified)
+                        changes[week.Key] = new StudyPlan { Text = text, UpdatedUtc = modified };
+                }
+                catch (IOException) { }
+                catch (UnauthorizedAccessException) { }
+                catch (InvalidOperationException) { }
+            }
+            if (changes.Count == 0) return false;
+            var updated = new Dictionary<string, StudyPlan>(engine.Data.DotPlans, StringComparer.Ordinal);
+            foreach (var change in changes) updated[change.Key] = change.Value;
+            SaveDotPlans(updated);
+            return true;
+        }
+
+        private void SaveDotPlans(Dictionary<string, StudyPlan> updated)
+        {
+            var previous = engine.Data.DotPlans;
+            engine.Data.DotPlans = updated;
+            try { engine.Save(); }
+            catch { engine.Data.DotPlans = previous; throw; }
+        }
+
+        private void RefreshDotViews()
+        {
+            if (currentPage == "Today") RenderTodayCoach();
+            if (currentPage == "Coach") RenderCoach();
         }
 
         private void RenderTodayCoach()
