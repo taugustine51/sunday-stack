@@ -307,16 +307,24 @@ namespace StudyDesk
 
         public string Recap(StudyWeek week)
         {
+            string topicLine;
+            string summary = Recap(week, out topicLine);
+            return topicLine.Length == 0 ? summary : topicLine + "\n\n" + summary;
+        }
+
+        internal string Recap(StudyWeek week, out string topicLine)
+        {
+            topicLine = "";
             if (week == null || week.Notes.Count == 0) return "Add course notes in Sunday reset to make your weekly recap.";
             var excerpts = Excerpts(week);
             if (excerpts.Count == 0) return "Add a few lines of course notes to make your weekly recap.";
 
             var topics = excerpts.SelectMany(excerpt => excerpt.Topics).GroupBy(topic => topic)
                 .OrderByDescending(group => group.Count()).Take(5).Select(group => group.Key).ToList();
+            topicLine = String.Join(" · ", topics);
             var highlights = excerpts.GroupBy(excerpt => excerpt.Source).Select(group => group.First()).Take(3).ToList();
             highlights.AddRange(excerpts.Where(excerpt => !highlights.Contains(excerpt)).Take(3 - highlights.Count));
-            string summary = String.Join("\n\n", highlights.Select(excerpt => FormatExcerpt(excerpt, 270)));
-            return topics.Count == 0 ? summary : String.Join(" · ", topics) + "\n\n" + summary;
+            return String.Join("\n\n", highlights.Select(excerpt => FormatExcerpt(excerpt, 270)));
         }
 
         public string WeakSpots()

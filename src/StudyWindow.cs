@@ -5,6 +5,7 @@ using System.Globalization;
 using System.Linq;
 using System.Windows;
 using System.Windows.Controls;
+using System.Windows.Media;
 using System.Windows.Threading;
 using Microsoft.Win32;
 
@@ -170,6 +171,7 @@ namespace StudyDesk
 
         private void Navigate(string page)
         {
+            bool pageChanged = currentPage != page;
             currentPage = page;
             for (int i = 0; i < pages.Length; i++)
             {
@@ -191,6 +193,8 @@ namespace StudyDesk
                 case "Week": RenderWeek(); break;
                 case "Sync": RenderSync(); break;
             }
+            if (pageChanged)
+                Find<ScrollViewer>("PageScroll").ScrollToTop();
         }
 
         private void RenderHeader()
@@ -213,6 +217,7 @@ namespace StudyDesk
         private void RenderToday()
         {
             Text("TodayTitle", today.ToString("dddd, MMMM d"));
+            string recapTitle = "";
             var setup = Find<Button>("TodayOpenWeek");
             if (setup != null)
                 setup.Visibility = activeWeek == null || activeWeek.IsDemo ||
@@ -229,13 +234,15 @@ namespace StudyDesk
                 if (activeWeek != null && activeWeek.Key != Program.DateKey(StudyEngine.WeekStart(today)))
                     weekName += " · New week available in Sunday reset";
                 Text("TodayMeta", weekName);
-                Text("RecapText", engine.Recap(practiceWeek));
+                Text("RecapText", engine.Recap(practiceWeek, out recapTitle));
             }
+            Text("RecapTitle", recapTitle);
 
             Text("SuggestedTitle", practiceProblem == null ? "No problem queued" : practiceProblem.Title);
+            Text("SuggestedDifficulty", practiceProblem == null ? "" : practiceProblem.Difficulty);
             Text("SuggestedMeta", practiceProblem == null
                 ? "Add a LeetCode link in Problems or Sunday reset."
-                : ProblemLabel(practiceProblem));
+                : ProblemLabel(practiceProblem, includeDifficulty: false));
             Text("RecallPrompt", practiceWeek == null || practiceWeek.Notes.Count == 0 ? "" : RecallQuestion());
             Enable("OpenProblem", practiceProblem != null && IsLeetCodeUrl(practiceProblem.Url));
             Enable("ShowRelated", practiceProblem != null && practiceWeek != null && practiceWeek.Notes.Count > 0);
@@ -301,6 +308,33 @@ namespace StudyDesk
                 : seconds > 5 * 60 ? "Solve · next 20 minutes" : "Reflect · final 5 minutes");
             Label("StartTimer", session.IsRunning ? "Pause" : seconds == 0 ? "Start again" :
                 seconds < SessionSeconds ? "Resume" : "Start session");
+            RenderTimerProgress(seconds);
+        }
+
+        private void RenderTimerProgress(int seconds)
+        {
+            var path = Find<System.Windows.Shapes.Path>("TimerProgressArc");
+            if (path == null) return;
+            if (seconds == SessionSeconds) { path.Data = null; return; }
+            var ring = (FrameworkElement)path.Parent;
+            double center = ring.Width / 2;
+            double radius = center - path.StrokeThickness / 2;
+            if (seconds == 0)
+            {
+                path.Data = new EllipseGeometry(new Point(center, center), radius, radius);
+                return;
+            }
+            double progress = 1 - (double)seconds / SessionSeconds;
+            double angle = 2 * Math.PI * progress;
+            var geometry = new StreamGeometry();
+            using (var drawing = geometry.Open())
+            {
+                drawing.BeginFigure(new Point(center, center - radius), false, false);
+                var end = new Point(center + radius * Math.Sin(angle), center - radius * Math.Cos(angle));
+                drawing.ArcTo(end, new Size(radius, radius), 0, progress > 0.5, SweepDirection.Clockwise, true, false);
+            }
+            geometry.Freeze();
+            path.Data = geometry;
         }
 
         private void UpdateAttemptButton()
@@ -348,9 +382,9 @@ namespace StudyDesk
                 && uri.Segments[2].TrimEnd('/').All(character => char.IsLetterOrDigit(character) || character == '-');
         }
 
-        private static string ProblemLabel(StudyProblem problem)
+        private static string ProblemLabel(StudyProblem problem, bool includeDifficulty = true)
         {
-            return string.Join("  ·  ", new[] { problem.Topic, problem.Difficulty,
+            return string.Join("  ·  ", new[] { problem.Topic, includeDifficulty ? problem.Difficulty : null,
                 problem.IsSuggestion ? "Suggested review" : "Course problem" }
                 .Where(item => !string.IsNullOrWhiteSpace(item)));
         }

@@ -11,9 +11,9 @@ namespace StudyDesk
         private string[] AskForFields(string title, string[] labels, string[] defaults, int multiLineIndex,
             Func<string[], string> validate)
         {
-            var paper = new SolidColorBrush(Color.FromRgb(250, 247, 242));
-            var ink = new SolidColorBrush(Color.FromRgb(41, 36, 32));
-            var accent = new SolidColorBrush(Color.FromRgb(161, 67, 44));
+            var canvas = (Brush)window.FindResource("Canvas");
+            var ink = (Brush)window.FindResource("Ink");
+            var accent = (Brush)window.FindResource("Accent");
             var dialog = new Window
             {
                 Title = title,
@@ -23,16 +23,17 @@ namespace StudyDesk
                 SizeToContent = SizeToContent.Height,
                 WindowStartupLocation = WindowStartupLocation.CenterOwner,
                 ShowInTaskbar = false,
-                Background = paper,
+                Background = canvas,
                 Foreground = ink,
                 FontFamily = new FontFamily("Segoe UI"),
                 FontSize = 14
             };
+            Program.StyleCaption(dialog);
             var content = new StackPanel { Margin = new Thickness(28, 23, 28, 25) };
             dialog.Content = content;
             content.Children.Add(new TextBlock
             {
-                Text = title, FontSize = 25, FontWeight = FontWeights.SemiBold, Margin = new Thickness(0, 0, 0, 13)
+                Text = title, FontSize = 29, FontFamily = new FontFamily("Georgia"), Margin = new Thickness(0, 0, 0, 13)
             });
             var fields = new TextBox[labels.Length];
             for (int i = 0; i < labels.Length; i++)
@@ -76,7 +77,7 @@ namespace StudyDesk
             var save = new Button
             {
                 Content = "Save", IsDefault = true, MinHeight = 35, MinWidth = 88,
-                Background = accent, BorderBrush = accent, Foreground = Brushes.White
+                Style = (Style)window.FindResource("PrimaryButton")
             };
             actions.Children.Add(save);
             string[] values = null;
