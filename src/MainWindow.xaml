@@ -147,8 +147,11 @@
                                  TextWrapping="Wrap" Margin="0,4,0,0" />
                       <TextBlock x:Name="SuggestedMeta" Text="Add the problems you received in your course."
                                  Style="{StaticResource BodyText}" Margin="0,4,0,0" />
-                      <Button x:Name="OpenProblem" Content="Open on LeetCode ↗" Style="{StaticResource LinkButton}"
-                              HorizontalAlignment="Left" Margin="0,3,0,0" />
+                      <WrapPanel Margin="0,7,0,0">
+                        <Button x:Name="OpenCoding" Content="Code &amp; test" Style="{StaticResource PrimaryButton}"
+                                Margin="0,0,10,0" />
+                        <Button x:Name="OpenProblem" Content="Open on LeetCode ↗" Style="{StaticResource LinkButton}" />
+                      </WrapPanel>
                     </StackPanel>
                   </Border>
 
