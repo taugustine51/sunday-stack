@@ -24,8 +24,6 @@ namespace StudyDesk
         [STAThread]
         public static void Main()
         {
-            string dataDirectory = Path.Combine(
-                Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "SundayStack");
             bool ownsMutex;
             using (var instance = new Mutex(true, @"Local\SundayStack-StudyDesk", out ownsMutex))
             {
@@ -37,6 +35,7 @@ namespace StudyDesk
 
                 try
                 {
+                    string dataDirectory = StoreProfile.GetDataDirectory();
                     var application = new Application { ShutdownMode = ShutdownMode.OnMainWindowClose };
                     application.Resources.MergedDictionaries.Add((ResourceDictionary)LoadEmbeddedXaml("EmberTheme.xaml"));
                     var window = (Window)LoadEmbeddedXaml("MainWindow.xaml");

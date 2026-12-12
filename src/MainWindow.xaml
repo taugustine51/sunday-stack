@@ -438,6 +438,8 @@
                     <TextBlock Text="Study on both PCs" FontFamily="Georgia" FontSize="23" TextWrapping="Wrap" />
                     <TextBlock Text="Use a private synced folder to share your course notes, problems, practice history, and saved Dot plans between devices."
                                Style="{StaticResource BodyText}" Margin="0,7,0,0" />
+                    <Button x:Name="OpenPrivacyPolicy" Content="Privacy policy" Style="{StaticResource LinkButton}"
+                            HorizontalAlignment="Left" Margin="0,5,0,0" />
                   </StackPanel>
                 </Border>
 
