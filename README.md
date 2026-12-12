@@ -15,6 +15,14 @@ Extract `SundayStack-Windows.zip` and open `SundayStack.exe`. The app is portabl
 
 Notes can be `.txt`, `.md`, or `.docx` files. You can also paste text into a new note. For problem lists, paste LeetCode links one per line or import a text, Markdown, CSV, or TSV file. A CSV or TSV can include `title`, `url`, `topic`, and `difficulty` columns. Topic labels help the app match a problem to your notes.
 
+## Run Python and C++ solutions
+
+1. On the **Today** page, open **Code & test** on the practice problem. Choose **Python** or **C++** and enter a console program that reads from standard input and prints its answer. For a LeetCode-style `Solution` class, add the call at the bottom of the Python file or inside `main()` in C++.
+2. Add a case and enter its input. Select **Compare output** to compare the printed output with your expected answer, including an empty answer. **Run** executes the selected case and shows output, errors, and a result.
+3. **Submit** checks all your saved cases locally. Each case needs an expected answer. Your Python and C++ drafts and shared inputs are saved on this PC for each problem.
+
+The editor uses Python 3 and a C++17-capable `g++` available on Windows or the default WSL distribution. In Ubuntu, install missing tools with `sudo apt install python3 g++`. [Microsoft’s WSL setup guide](https://learn.microsoft.com/en-us/windows/wsl/install)
+
 ## Work with your ChatGPT Dot
 
 1. In the ChatGPT desktop app, open your Dot’s profile, go to **Computers**, and allow access to this Windows PC. Keep ChatGPT open while Dot uses the PC. [OpenAI’s connection guide](https://learn.chatgpt.com/docs/dots/computers-and-apps#connect-your-computers)

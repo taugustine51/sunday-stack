@@ -40,9 +40,7 @@ namespace StudyDesk
                     var application = new Application { ShutdownMode = ShutdownMode.OnMainWindowClose };
                     application.Resources.MergedDictionaries.Add((ResourceDictionary)LoadEmbeddedXaml("EmberTheme.xaml"));
                     var window = (Window)LoadEmbeddedXaml("MainWindow.xaml");
-                    var workArea = SystemParameters.WorkArea;
-                    window.Width = Math.Max(window.MinWidth, Math.Min(window.Width, workArea.Width));
-                    window.Height = Math.Max(window.MinHeight, Math.Min(window.Height, workArea.Height));
+                    FitWorkArea(window);
                     StyleCaption(window);
                     new StudyWindow(window, new StudyEngine(dataDirectory), dataDirectory);
                     application.Run(window);
@@ -59,7 +57,7 @@ namespace StudyDesk
             }
         }
 
-        private static object LoadEmbeddedXaml(string file)
+        internal static object LoadEmbeddedXaml(string file)
         {
             using (var source = Assembly.GetExecutingAssembly().GetManifestResourceStream("StudyDesk." + file))
             {
@@ -67,6 +65,13 @@ namespace StudyDesk
                     throw new InvalidOperationException("The application resource " + file + " is missing.");
                 return XamlReader.Load(source);
             }
+        }
+
+        internal static void FitWorkArea(Window window)
+        {
+            var workArea = SystemParameters.WorkArea;
+            window.Width = Math.Max(window.MinWidth, Math.Min(window.Width, workArea.Width));
+            window.Height = Math.Max(window.MinHeight, Math.Min(window.Height, workArea.Height));
         }
 
         internal static void StyleCaption(Window window)

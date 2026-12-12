@@ -55,6 +55,7 @@ namespace StudyDesk
             On("TodayOpenWeek", delegate { Navigate("Week"); });
             On("ResetTimer", ResetTimer);
             On("OpenProblem", delegate { OpenProblem(practiceProblem); });
+            On("OpenCoding", OpenCoding);
             On("ShowRelated", delegate { revealed = !revealed; RenderRelated(); });
             On("SaveAttempt", SaveAttempt);
             Find<ComboBox>("ResultChoice").ItemsSource =
@@ -245,6 +246,7 @@ namespace StudyDesk
                 : ProblemLabel(practiceProblem, includeDifficulty: false));
             Text("RecallPrompt", practiceWeek == null || practiceWeek.Notes.Count == 0 ? "" : RecallQuestion());
             Enable("OpenProblem", practiceProblem != null && IsLeetCodeUrl(practiceProblem.Url));
+            Enable("OpenCoding", practiceProblem != null);
             Enable("ShowRelated", practiceProblem != null && practiceWeek != null && practiceWeek.Notes.Count > 0);
             UpdateAttemptButton();
             RenderRelated();
@@ -394,6 +396,17 @@ namespace StudyDesk
             if (problem == null || !IsLeetCodeUrl(problem.Url))
                 throw new InvalidOperationException("Add a valid HTTPS LeetCode problem link first.");
             Program.OpenLink(problem.Url);
+        }
+
+        private void OpenCoding()
+        {
+            if (practiceProblem == null) return;
+            var editor = (Window)Program.LoadEmbeddedXaml("CodingWindow.xaml");
+            editor.Owner = window;
+            Program.FitWorkArea(editor);
+            Program.StyleCaption(editor);
+            new CodingWorkspace(editor, practiceProblem, dataDirectory);
+            editor.ShowDialog();
         }
 
         private StudyWeek EditableWeek()
