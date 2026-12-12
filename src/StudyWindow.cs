@@ -56,6 +56,7 @@ namespace StudyDesk
             On("ResetTimer", ResetTimer);
             On("OpenProblem", delegate { OpenProblem(practiceProblem); });
             On("OpenCoding", OpenCoding);
+            On("OpenPrivacyPolicy", delegate { Program.OpenLink("https://github.com/taugustine51/sunday-stack/blob/main/PRIVACY.md"); });
             On("ShowRelated", delegate { revealed = !revealed; RenderRelated(); });
             On("SaveAttempt", SaveAttempt);
             Find<ComboBox>("ResultChoice").ItemsSource =

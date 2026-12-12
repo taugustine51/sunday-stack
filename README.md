@@ -50,3 +50,13 @@ powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\build.ps1
 The build writes `SundayStack.exe` and `SundayStack-Windows.zip` to `dist`.
 
 In a **WSL: Ubuntu** VS Code window, the same tasks use Windows PowerShell through WSL interop. From an Ubuntu terminal, use `bash build-wsl.sh` to build or `bash build-wsl.sh --run` to build and launch. The app still runs on Windows.
+
+### Build for the Microsoft Store
+
+Run `build-store.ps1` in Windows PowerShell with the three values shown on the app’s **Product identity** page in Partner Center. Pass `-MakeAppxPath` if MakeAppx from the Windows SDK is available outside PATH.
+
+```powershell
+powershell.exe -NoProfile -File .\build-store.ps1 -PackageName '<Package/Identity/Name>' -Publisher '<Package/Identity/Publisher>' -PublisherDisplayName '<Package/Properties/PublisherDisplayName>'
+```
+
+The Store submission package is written to `dist\store`. Microsoft signs it after certification. The Store edition copies the existing portable app’s study data, sync settings, coding drafts, and saved Dot files into its own profile on first launch. [Microsoft Store submission instructions](https://learn.microsoft.com/en-us/windows/apps/publish/publish-your-app/msix/create-app-submission)
